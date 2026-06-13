@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מפת אתר – SFL Jerusalem</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root {
+  --root-c: #0f2642;
+  --who-c:  #136540;
+  --proj-c: #1044a0;
+  --cont-c: #a04d00;
+  --about-c:#6012a8;
+  --foot-c: #374151;
+  --emg-c:  #b91c1c;
+  --ev-c:   #0e7490;
+  --bg:     #f3f4f6;
+  --card:   #ffffff;
+  --border: #e5e7eb;
+  --text:   #111827;
+  --muted:  #6b7280;
+  --hint:   #9ca3af;
+  --cross:  #7c3aed;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: var(--bg); padding: 24px 12px 56px; color: var(--text); }
+
+.pg-title { font-size: 17px; font-weight: 700; color: var(--root-c); text-align: center; margin-bottom: 4px; }
+.pg-sub { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 20px; }
+.pg-sub a { color: #1d4ed8; text-decoration: none; }
+.pg-sub a:hover { text-decoration: underline; }
+
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-bottom: 22px; }
+.leg { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+.ldot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.ldash { width: 18px; border-top: 1.5px dashed var(--cross); flex-shrink: 0; }
+
+.tree { display: flex; flex-direction: column; align-items: center; }
+.vl { width: 1.5px; background: var(--border); }
+.vl-sm { height: 14px; }
+.vl-md { height: 24px; }
+
+a.root-node {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--root-c); color: #fff;
+  border-radius: 10px; padding: 11px 30px;
+  font-size: 14px; font-weight: 600;
+  text-decoration: none; box-shadow: 0 3px 12px rgba(0,0,0,.18);
+  transition: filter .15s, transform .13s;
+}
+a.root-node:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+.l1-row { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+.sec { display: flex; flex-direction: column; align-items: center; min-width: 158px; max-width: 190px; }
+
+a.l1-node {
+  display: block; width: 100%; border-radius: 9px;
+  padding: 9px 12px; font-size: 12px; font-weight: 600;
+  color: #fff; text-decoration: none; text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  transition: filter .15s, transform .13s;
+}
+a.l1-node:hover { filter: brightness(1.12); transform: translateY(-1px); }
+
+.subnodes { display: flex; flex-direction: column; align-items: center; gap: 0; width: 100%; }
+.subnodes .vl { height: 9px; }
+.sub-label { font-size: 10px; color: var(--hint); text-align: center; width: 100%; padding: 1px 0; }
+
+a.sub-node {
+  display: block; width: 100%; border-radius: 7px;
+  padding: 7px 10px; font-size: 11px; color: var(--text);
+  background: var(--card); border: 1px solid var(--border);
+  text-decoration: none; text-align: center;
+  transition: background .13s, border-color .13s, transform .11s;
+}
+a.sub-node:hover { background: #f9fafb; border-color: #d1d5db; transform: translateY(-1px); }
+a.sub-node.who   { border-right: 3px solid var(--who-c); }
+a.sub-node.proj  { border-right: 3px solid var(--proj-c); }
+a.sub-node.cont  { border-right: 3px solid var(--cont-c); }
+a.sub-node.about { border-right: 3px solid var(--about-c); }
+a.sub-node.emg   { border-right: 3px solid var(--emg-c); }
+a.sub-node.ev    { border-right: 3px solid var(--ev-c); }
+a.sub-node.ext   { border-right: 3px solid var(--foot-c); border-top-style: dashed; border-bottom-style: dashed; font-style: italic; font-size: 10px; }
+
+.ev-list { width: 100%; background: var(--card); border: 1px solid var(--border); border-right: 3px solid var(--ev-c); border-radius: 7px; overflow: hidden; }
+.ev-header { font-size: 10px; font-weight: 600; color: #fff; background: var(--ev-c); padding: 4px 10px; text-align: center; }
+a.ev-item { display: flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 10px; color: var(--text); text-decoration: none; border-top: 1px solid var(--border); transition: background .12s; }
+a.ev-item:hover { background: #f0f9ff; }
+.ev-date { color: var(--hint); font-size: 9px; flex-shrink: 0; min-width: 44px; }
+.ev-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.contacts-panel { width: 100%; background: var(--card); border: 1px solid var(--border); border-right: 3px solid var(--about-c); border-radius: 7px; overflow: hidden; }
+.contacts-header { font-size: 10px; font-weight: 600; color: #fff; background: var(--about-c); padding: 4px 10px; text-align: center; }
+.contact-item { padding: 5px 10px; border-top: 1px solid var(--border); }
+.contact-name { font-size: 10px; font-weight: 600; color: var(--text); }
+.contact-role { font-size: 9px; color: var(--muted); }
+a.contact-email { font-size: 9px; color: #1d4ed8; text-decoration: none; }
+a.contact-email:hover { text-decoration: underline; }
+
+.sdg-box { width: 100%; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 7px; padding: 6px 10px; font-size: 10px; color: #92400e; text-align: center; }
+
+.cl-section { width: 100%; max-width: 840px; margin-top: 28px; }
+.cl-title { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 12px; }
+.cl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 9px; }
+.cl-card { background: var(--card); border: 1.5px dashed #c4b5fd; border-radius: 9px; padding: 9px 12px; }
+.cl-from { font-size: 11px; font-weight: 700; color: var(--text); margin-bottom: 5px; display: flex; align-items: center; gap: 4px; }
+.cl-from i { color: var(--muted); }
+a.cl-to { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--cross); text-decoration: none; padding: 1px 0; }
+a.cl-to:hover { text-decoration: underline; }
+a.cl-to i { font-size: 11px; flex-shrink: 0; }
+
+.footer-note { text-align: center; margin-top: 32px; font-size: 11px; color: var(--hint); }
+
+@media (max-width: 700px) {
+  .l1-row { flex-direction: column; align-items: center; }
+  .sec { min-width: 270px; max-width: 340px; }
+}
+</style>
+</head>
+<body>
+
+<p class="pg-title">🌐 מפת אתר מפורטת – Star for Life Jerusalem</p>
+<p class="pg-sub"><a href="https://www.sfljerusalem.org/" target="_blank">www.sfljerusalem.org ↗</a> · לחץ על כל דף לניווט ישיר</p>
+
+<div class="legend">
+  <div class="leg"><span class="ldot" style="background:var(--who-c)"></span>Who We Are</div>
+  <div class="leg"><span class="ldot" style="background:var(--proj-c)"></span>Our Projects</div>
+  <div class="leg"><span class="ldot" style="background:var(--cont-c)"></span>Contribute</div>
+  <div class="leg"><span class="ldot" style="background:var(--about-c)"></span>About</div>
+  <div class="leg"><span class="ldot" style="background:var(--emg-c)"></span>Emergency Resources</div>
+  <div class="leg"><span class="ldot" style="background:var(--ev-c)"></span>Events</div>
+  <div class="leg"><span class="ldash"></span>הפניה צולבת</div>
+</div>
+
+<div class="tree">
+
+  <a class="root-node" href="https://www.sfljerusalem.org/" target="_blank">🏠 Home</a>
+  <div class="vl vl-md"></div>
+
+  <div class="l1-row">
+
+    <!-- WHO WE ARE -->
+    <div class="sec">
+      <div class="vl vl-sm"></div>
+      <a class="l1-node" style="background:var(--who-c)" href="https://www.sfljerusalem.org/who-we-are/" target="_blank">👥 Who We Are</a>
+      <div class="subnodes">
+        <div class="vl"></div>
+        <a class="sub-node who" href="https://www.sfljerusalem.org/who-we-are/about-the-star-for-life-foundation-in-jerusalem/" target="_blank">About the Foundation</a>
+        <div class="vl"></div>
+        <a class="sub-node who" href="https://www.sfljerusalem.org/who-we-are/why-east-jerusalem/" target="_blank">Why East Jerusalem</a>
+        <div class="vl"></div>
+        <a class="sub-node who" href="https://www.sfljerusalem.org/who-we-are/founder-dan-olofsson/" target="_blank">Founder Dan Olofsson</a>
+      </div>
+    </div>
+
+    <!-- OUR PROJECTS -->
+    <div class="sec" style="max-width:196px">
+      <div class="vl vl-sm"></div>
+      <a class="l1-node" style="background:var(--proj-c)" href="https://www.sfljerusalem.org/our-projects/" target="_blank">📋 Our Projects</a>
+      <div class="subnodes">
+        <div class="vl"></div>
+        <a class="sub-node proj" href="https://www.sfljerusalem.org/our-projects/summary-of-our-projects/" target="_blank">Summary of Projects</a>
+        <div class="vl"></div>
+        <a class="sub-node proj" href="https://www.sfljerusalem.org/our-projects/sfl-education/" target="_blank">📖 SFL Education</a>
+        <div class="vl"></div>
+        <div class="sub-label">↳ Further Reading</div>
+        <div class="vl"></div>
+        <a class="sub-node emg" href="https://www.sfljerusalem.org/emergency-resources/" target="_blank">🚨 Emergency Resources</a>
+        <div class="vl"></div>
+        <a class="sub-node proj" href="https://www.sfljerusalem.org/our-projects/sfl-sigma-labs/" target="_blank">💻 SFL Sigma Labs</a>
+        <div class="vl"></div>
+        <div class="sub-label">↳ אתר חיצוני</div>
+        <div class="vl"></div>
+        <a class="sub-node ext" href="https://sigmalabs-jrs.tech/" target="_blank">sigmalabs-jrs.tech ↗</a>
+        <div class="vl"></div>
+        <a class="sub-node proj" href="https://www.sfljerusalem.org/our-projects/sfl-job-hub/" target="_blank">💼 SFL Job Hub</a>
+      </div>
+    </div>
+
+    <!-- CONTRIBUTE -->
+    <div class="sec">
+      <div class="vl vl-sm"></div>
+      <a class="l1-node" style="background:var(--cont-c)" href="https://www.sfljerusalem.org/contribute/" target="_blank">💛 Contribute</a>
+      <div class="subnodes">
+        <div class="vl"></div>
+        <a class="sub-node cont" href="mailto:dan.olofsson@danir.com">✉ Dan Olofsson (Chair)</a>
+        <div class="vl"></div>
+        <a class="sub-node cont" href="mailto:gote.berntsson@outlook.com">✉ Göte Berntsson (CEO)</a>
+        <div class="vl"></div>
+        <div class="sub-label">יעדי UN SDG</div>
+        <div class="vl"></div>
+        <div class="sdg-box">Quality Education · Gender Equality · Partnerships · Decent Work</div>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="sec" style="max-width:196px">
+      <div class="vl vl-sm"></div>
+      <div style="background:var(--about-c);color:#fff;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:600;text-align:center;width:100%;box-shadow:0 2px 8px rgba(0,0,0,.15);">ℹ️ About ▾</div>
+      <div class="subnodes">
+        <div class="vl"></div>
+        <a class="sub-node about" href="https://www.sfljerusalem.org/contact/" target="_blank">✉️ Contact Us</a>
+        <div class="vl"></div>
+        <div class="contacts-panel">
+          <div class="contacts-header">7 אנשי קשר</div>
+          <div class="contact-item"><div class="contact-name">Dan Olofsson</div><div class="contact-role">Chair</div><a class="contact-email" href="mailto:dan.olofsson@danir.com">dan.olofsson@danir.com</a></div>
+          <div class="contact-item"><div class="contact-name">Reda Mansour</div><div class="contact-role">CEO</div><a class="contact-email" href="mailto:reda@sfljerusalem.org">reda@sfljerusalem.org</a></div>
+          <div class="contact-item"><div class="contact-name">Paz Cohen</div><div class="contact-role">MD – Education</div><a class="contact-email" href="mailto:paz@sfljerusalem.org">paz@sfljerusalem.org</a></div>
+          <div class="contact-item"><div class="contact-name">Rajai Nuseibeh</div><div class="contact-role">MD – Sigma Labs & Job Hub</div><a class="contact-email" href="mailto:rajai@sfljerusalem.org">rajai@sfljerusalem.org</a></div>
+          <div class="contact-item"><div class="contact-name">Per Strand</div><div class="contact-role">Advisor – Education</div><a class="contact-email" href="mailto:per@starforlife.se">per@starforlife.se</a></div>
+          <div class="contact-item"><div class="contact-name">Jan-Erik Bengtsson</div><div class="contact-role">Advisor – Job Hub</div><a class="contact-email" href="mailto:erik.bengtsson@tillvaxtmalmo.se">erik.bengtsson@tillvaxtmalmo.se</a></div>
+          <div class="contact-item"><div class="contact-name">Dennis Wolowyk</div><div class="contact-role">Advisor – Sigma Labs</div><a class="contact-email" href="mailto:dennis.wolowyk@sigma.software">dennis.wolowyk@sigma.software</a></div>
+        </div>
+        <div class="vl"></div>
+        <a class="sub-node about" href="https://www.sfljerusalem.org/events-calendars/" target="_blank">📅 Events &amp; Calendars</a>
+        <div class="vl"></div>
+        <div class="ev-list">
+          <div class="ev-header">17 אירועים (2022–2024)</div>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/sigma-labs-graduates-70-trainees-in-different-hi-tech-tracks/" target="_blank"><span class="ev-date">05.03.24</span><span class="ev-name">Sigma Labs – 70 trainees graduation</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/intel-visit/" target="_blank"><span class="ev-date">04.03.24</span><span class="ev-name">Intel Visit</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/e-commerce-and-drop-shipping-essentials/" target="_blank"><span class="ev-date">21.02.24</span><span class="ev-name">E-commerce &amp; Drop Shipping</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/workshop-on-displaying-remote-job-opportunities/" target="_blank"><span class="ev-date">21.02.24</span><span class="ev-name">Workshop – Remote Jobs</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/workshop-for-teachers-how-to-apply-through-the-ministry-of-education-website/" target="_blank"><span class="ev-date">18.02.24</span><span class="ev-name">Workshop for Teachers</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/web-3-0-blockchain/" target="_blank"><span class="ev-date">24.01.24</span><span class="ev-name">Web 3.0 &amp; Blockchain</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/ai-tools-for-business/" target="_blank"><span class="ev-date">17.12.23</span><span class="ev-name">AI Tools for Business</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/opening-to-our-training-on-sfl-methods-to-10-schools/" target="_blank"><span class="ev-date">28.11.23</span><span class="ev-name">SFL Methods – 10 Schools</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/njoom-story-production-distribution/" target="_blank"><span class="ev-date">03.10.23</span><span class="ev-name">Njoom Story Production</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/swedish-delegation-visit-to-our-schools/" target="_blank"><span class="ev-date">28.09.23</span><span class="ev-name">Swedish Delegation Visit</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/sigma-labs-hi-tech-conference/" target="_blank"><span class="ev-date">27.09.23</span><span class="ev-name">Sigma Labs Hi-Tech Conference</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/launching-the-sfl-programme-2/" target="_blank"><span class="ev-date">20.08.23</span><span class="ev-name">Launching the SFL Programme</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/rock-your-profile-linkedin-meetup/" target="_blank"><span class="ev-date">23.07.23</span><span class="ev-name">Rock Your Profile – LinkedIn</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/ramadan-iftar-event/" target="_blank"><span class="ev-date">20.04.23</span><span class="ev-name">Ramadan Iftar Event</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/breaking-the-tech-industry-with-zaher-elias-zaher/" target="_blank"><span class="ev-date">12.03.23</span><span class="ev-name">Breaking the Tech Industry</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/training-about-sfl-methodology-in-sweden/" target="_blank"><span class="ev-date">09.01.23</span><span class="ev-name">SFL Methodology in Sweden</span></a>
+          <a class="ev-item" href="https://www.sfljerusalem.org/event/launching-the-sfl-programme/" target="_blank"><span class="ev-date">20.07.22</span><span class="ev-name">Launching the SFL Programme</span></a>
+        </div>
+        <div class="vl"></div>
+        <a class="sub-node about" href="https://www.sfljerusalem.org/open-positions/" target="_blank">💼 Open Positions</a>
+        <div class="vl"></div>
+        <a class="sub-node about" href="https://www.sfljerusalem.org/upload-cv/" target="_blank" style="font-size:10px;">📎 Upload CV</a>
+        <div class="vl"></div>
+        <a class="sub-node" href="https://www.sfljerusalem.org/terms-of-use-privacy-policy/" target="_blank" style="font-size:10px;border-right:3px solid var(--foot-c);">📄 Privacy Policy &amp; Terms</a>
+      </div>
+    </div>
+
+  </div><!-- /l1-row -->
+
+  <!-- CROSS-LINKS -->
+  <div class="cl-section">
+    <div class="cl-title">🔗 הפניות בין דפים (Further Reading)</div>
+    <div class="cl-grid">
+
+      <div class="cl-card">
+        <div class="cl-from">📄 Home</div>
+        <a class="cl-to" href="https://www.sfljerusalem.org/who-we-are/" target="_blank">→ Who We Are</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/our-projects/sfl-education/" target="_blank">→ SFL Education</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/our-projects/sfl-sigma-labs/" target="_blank">→ SFL Sigma Labs</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/our-projects/sfl-job-hub/" target="_blank">→ SFL Job Hub</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/contribute/" target="_blank">→ Contribute</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/events-calendars/" target="_blank">→ Events &amp; Calendars</a>
+      </div>
+
+      <div class="cl-card">
+        <div class="cl-from">📄 Who We Are</div>
+        <a class="cl-to" href="https://www.sfljerusalem.org/who-we-are/about-the-star-for-life-foundation-in-jerusalem/" target="_blank">→ About the Foundation</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/who-we-are/why-east-jerusalem/" target="_blank">→ Why East Jerusalem</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/who-we-are/founder-dan-olofsson/" target="_blank">→ Dan Olofsson</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/our-projects/sfl-education/" target="_blank">→ SFL Education</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/our-projects/sfl-sigma-labs/" target="_blank">→ SFL Sigma Labs</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/our-projects/sfl-job-hub/" target="_blank">→ SFL Job Hub</a>
+      </div>
+
+      <div class="cl-card">
+        <div class="cl-from">📄 About the Foundation</div>
+        <a class="cl-to" href="https://www.sfljerusalem.org/who-we-are/why-east-jerusalem/" target="_blank">→ Why East Jerusalem</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/contact/" target="_blank">→ Contact Us</a>
+      </div>
+
+      <div class="cl-card">
+        <div class="cl-from">📄 Why East Jerusalem</div>
+        <a class="cl-to" href="https://www.sfljerusalem.org/who-we-are/founder-dan-olofsson/" target="_blank">→ Dan Olofsson</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/contact/" target="_blank">→ Contact Us</a>
+      </div>
+
+      <div class="cl-card">
+        <div class="cl-from">📄 Our Projects</div>
+        <a class="cl-to" href="https://www.sfljerusalem.org/our-projects/sfl-education/" target="_blank">→ SFL Education</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/our-projects/sfl-sigma-labs/" target="_blank">→ SFL Sigma Labs</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/our-projects/sfl-job-hub/" target="_blank">→ SFL Job Hub</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/contribute/" target="_blank">→ Contribute</a>
+      </div>
+
+      <div class="cl-card">
+        <div class="cl-from">📄 SFL Education</div>
+        <a class="cl-to" href="https://www.sfljerusalem.org/emergency-resources/" target="_blank">→ Emergency Resources</a>
+        <a class="cl-to" href="mailto:paz@sfljerusalem.org">✉ Paz Cohen (MD Education)</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/contact/" target="_blank">→ Contact Us</a>
+      </div>
+
+      <div class="cl-card">
+        <div class="cl-from">📄 SFL Sigma Labs</div>
+        <a class="cl-to" href="https://sigmalabs-jrs.tech/" target="_blank">↗ sigmalabs-jrs.tech</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/open-positions/" target="_blank">→ Open Positions</a>
+        <a class="cl-to" href="mailto:sigma.labs@sfljerusalem.org">✉ sigma.labs@sfljerusalem.org</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/contact/" target="_blank">→ Contact Us</a>
+      </div>
+
+      <div class="cl-card">
+        <div class="cl-from">📄 SFL Job Hub</div>
+        <a class="cl-to" href="https://www.sfljerusalem.org/contribute/" target="_blank">→ Contribute</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/contact/" target="_blank">→ Contact Us</a>
+      </div>
+
+      <div class="cl-card">
+        <div class="cl-from">📄 Contribute</div>
+        <a class="cl-to" href="https://www.sfljerusalem.org/contact/" target="_blank">→ Contact Us</a>
+        <a class="cl-to" href="mailto:dan.olofsson@danir.com">✉ Dan Olofsson</a>
+        <a class="cl-to" href="mailto:gote.berntsson@outlook.com">✉ Göte Berntsson</a>
+      </div>
+
+      <div class="cl-card">
+        <div class="cl-from">📄 Contact Us</div>
+        <a class="cl-to" href="https://www.sfljerusalem.org/who-we-are/" target="_blank">→ Who We Are</a>
+        <a class="cl-to" href="mailto:reda@sfljerusalem.org">✉ Reda Mansour (CEO)</a>
+        <a class="cl-to" href="mailto:paz@sfljerusalem.org">✉ Paz Cohen (Education)</a>
+        <a class="cl-to" href="mailto:rajai@sfljerusalem.org">✉ Rajai Nuseibeh</a>
+        <a class="cl-to" href="mailto:per@starforlife.se">✉ Per Strand</a>
+        <a class="cl-to" href="mailto:dennis.wolowyk@sigma.software">✉ Dennis Wolowyk</a>
+      </div>
+
+      <div class="cl-card">
+        <div class="cl-from">📄 Open Positions</div>
+        <a class="cl-to" href="https://www.sfljerusalem.org/upload-cv/" target="_blank">→ Upload CV</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/contact/" target="_blank">→ Contact Us</a>
+      </div>
+
+      <div class="cl-card">
+        <div class="cl-from">📄 Emergency Resources</div>
+        <a class="cl-to" href="mailto:edu@sfljerusalem.org">✉ edu@sfljerusalem.org</a>
+        <a class="cl-to" href="https://www.sfljerusalem.org/contact/" target="_blank">→ Contact Us</a>
+        <a class="cl-to" href="https://www.facebook.com/share/16b3cN1KqC/" target="_blank">↗ Facebook – Kids Safe Hub</a>
+        <div style="font-size:10px;color:var(--hint);margin-top:3px;">50+ חומרים בערבית – Google Drive</div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /tree -->
+
+<p class="footer-note">נסרק 13.06.2026 · 15 דפים + 17 אירועים + Emergency Resources + Upload CV · כל הקישורים לחיצים</p>
+
+</body>
+</html>
